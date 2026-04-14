@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Tutor Applications{% endblock %}
+{% block page_title %}Tutor Applications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Tutor Applications</h1>
+    <p>Review and manage tutor applications from registered users.</p>
+</div>
+
+<!-- Tabs -->
+<div style="display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--border-color);padding-bottom:0">
+    <button onclick="showTab('pending')" id="tab-pending" class="tab-btn active-tab"
+        style="padding:10px 20px;background:none;border:none;border-bottom:2px solid var(--primary);color:var(--primary);font-weight:600;cursor:pointer;font-size:14px">
+        Pending ({{ pending|length }})
+    </button>
+    <button onclick="showTab('approved')" id="tab-approved"
+        style="padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-muted);font-weight:500;cursor:pointer;font-size:14px">
+        Approved ({{ approved|length }})
+    </button>
+    <button onclick="showTab('rejected')" id="tab-rejected"
+        style="padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-muted);font-weight:500;cursor:pointer;font-size:14px">
+        Rejected ({{ rejected|length }})
+    </button>
+</div>
+
+<!-- Pending Tab -->
+<div id="tab-content-pending">
+    <div class="card">
+        <div class="card-body" style="padding:0">
+            {% if pending %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Expertise</th>
+                        <th>Qualification</th>
+                        <th>Applied</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in pending %}
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div class="avatar-sm">{{ app.user.first_name|first }}{{ app.user.last_name|first }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">
+                                        <a href="{% url 'college:tutor_detail' app.pk %}" style="text-decoration:none; color:inherit;">{{ app.user.get_full_name }}</a>
+                                    </div>
+                                    <div style="font-size:11px;color:var(--text-muted)">{{ app.user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:13px">{{ app.expertise }}</td>
+                        <td style="font-size:13px;color:var(--text-muted)">{{ app.qualification }}</td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ app.applied_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div style="display:flex;gap:8px">
+                                <form method="post" action="{% url 'college:approve_tutor' app.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn-sc btn-success-sc btn-sm-sc" type="submit"><i
+                                            class="bi bi-check-lg"></i> Approve</button>
+                                </form>
+                                <button class="btn-sc btn-danger-sc btn-sm-sc"
+                                    onclick="showRejectModal({{ app.pk }}, '{{ app.user.get_full_name }}')"><i
+                                        class="bi bi-x-lg"></i> Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}<div class="empty-state">
+                <div class="empty-state-icon">✅</div>
+                <div class="empty-state-title">No pending applications</div>
+            </div>{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Approved Tab -->
+<div id="tab-content-approved" style="display:none">
+    <div class="card">
+        <div class="card-body" style="padding:0">
+            {% if approved %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th>Tutor</th>
+                        <th>Expertise</th>
+                        <th>Approved By</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in approved %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;font-size:13px">
+                                <a href="{% url 'college:tutor_detail' app.pk %}" style="text-decoration:none; color:inherit;">{{ app.user.get_full_name }}</a>
+                            </div>
+                            <div style="font-size:11px;color:var(--text-muted)">{{ app.user.email }}</div>
+                        </td>
+                        <td style="font-size:13px">{{ app.expertise }}</td>
+                        <td style="font-size:13px;color:var(--text-muted)">{{ app.reviewed_by.get_full_name|default:"—" }}</td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ app.reviewed_at|date:"M d, Y"|default:"—" }}</td>
+                        <td><span class="badge badge-approved">Approved</span></td>
+                        <td>
+                            <form method="post" action="{% url 'college:remove_tutor' app.pk %}"
+                                onsubmit="return confirm('Remove {{ app.user.get_full_name }} from your college?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sc btn-danger-sc btn-sm-sc">
+                                    🗑 Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}<div class="empty-state">
+                <div class="empty-state-icon">👤</div>
+                <div class="empty-state-title">No approved tutors yet</div>
+            </div>{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Rejected Tab -->
+<div id="tab-content-rejected" style="display:none">
+    <div class="card">
+        <div class="card-body" style="padding:0">
+            {% if rejected %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Expertise</th>
+                        <th>Reason</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in rejected %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;font-size:13px">
+                                <a href="{% url 'college:tutor_detail' app.pk %}" style="text-decoration:none; color:inherit;">{{ app.user.get_full_name }}</a>
+                            </div>
+                        </td>
+                        <td style="font-size:13px">{{ app.expertise }}</td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ app.rejection_reason|default:"No reason provided" }}</td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ app.reviewed_at|date:"M d, Y"|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}<div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <div class="empty-state-title">No rejected applications</div>
+            </div>{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
+    <div class="card" style="width:420px;max-width:90vw">
+        <div class="card-header">
+            <div class="card-title">Reject Application</div><button onclick="hideRejectModal()"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px">×</button>
+        </div>
+        <div class="card-body">
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Rejecting <strong
+                    id="rejectName"></strong>'s application.</p>
+            <form id="rejectForm" method="post">{% csrf_token %}
+                <textarea name="rejection_reason" class="form-control" rows="3"
+                    placeholder="Rejection reason (optional)..."></textarea>
+                <button type="submit" class="btn-sc btn-danger-sc mt-3"
+                    style="width:100%;justify-content:center">Confirm Rejection</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(name) {
+        ['pending', 'approved', 'rejected'].forEach(t => {
+            document.getElementById('tab-content-' + t).style.display = t === name ? 'block' : 'none';
+            const btn = document.getElementById('tab-' + t);
+            btn.style.borderBottomColor = t === name ? 'var(--primary)' : 'transparent';
+            btn.style.color = t === name ? 'var(--primary)' : 'var(--text-muted)';
+        });
+    }
+    function showRejectModal(pk, name) {
+        document.getElementById('rejectName').textContent = name;
+        document.getElementById('rejectForm').action = `/college/tutors/${pk}/reject/`;
+        document.getElementById('rejectModal').style.display = 'flex';
+    }
+    function hideRejectModal() { document.getElementById('rejectModal').style.display = 'none'; }
+</script>
+{% endblock %}

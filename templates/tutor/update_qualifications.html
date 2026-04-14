@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Qualifications{% endblock %}
+{% block page_title %}Update Qualifications{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+        <h1>Update Qualifications</h1>
+        <p>Keep your expertise and experience up to date for college admins to review.</p>
+    </div>
+    <a href="{% url 'tutor:dashboard' %}" class="btn-sc btn-outline-sc">← Back to Dashboard</a>
+</div>
+
+<div class="card" style="max-width:540px">
+    <div class="card-body">
+        <div
+            style="background:rgba(108,99,255,0.08);border-left:3px solid var(--primary);padding:10px 14px;border-radius:6px;margin-bottom:24px;font-size:13px;color:var(--text-muted)">
+            Current application status: <strong>{{ application.get_status_display }}</strong>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div style="margin-bottom:16px">
+                <label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}{% for e in field.errors %}
+                <div style="color:#e74c3c;font-size:12px;margin-top:4px">⚠ {{ e }}</div>
+                {% endfor %}{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-sc btn-primary-sc">💾 Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

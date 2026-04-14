@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Contests{% endblock %}
+{% block page_title %}Browse Contests{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+    <div>
+        <h1>Open Contests</h1>
+        <p>Discover speaking contests and submit your entry.</p>
+    </div>
+    <form method="get" style="display:flex;gap:10px">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search contests..."
+            style="min-width:250px">
+        <button type="submit" class="btn-sc btn-primary-sc">🔍</button>
+        {% if q %}<a href="{% url 'student:contest_list' %}" class="btn-sc btn-outline-sc">✕</a>{% endif %}
+    </form>
+</div>
+{% if contests %}
+<div class="contest-grid">
+    {% for c in contests %}
+    <div class="contest-card">
+        <div class="contest-card-header">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div class="contest-category">{{ c.get_category_display }}</div>
+                <span class="badge badge-open">Open</span>
+            </div>
+            <div class="contest-title">{{ c.title }} {% if c.college %}<small style="font-size: 14px; font-weight: normal; color: var(--text-muted);">| {{ c.college.name }}</small>{% endif %}</div>
+        </div>
+        <div class="contest-card-body">
+            <p class="contest-desc">{{ c.description|truncatechars:110 }}</p>
+            {% if c.prize_description %}<div style="font-size:12px;color:var(--warning);margin-top:8px"><i
+                    class="bi bi-gift-fill me-1"></i>{{ c.prize_description }}</div>{% endif %}
+            <div class="contest-meta">
+                <div class="contest-meta-item"><i class="bi bi-person"></i> {{ c.created_by.get_full_name }}</div>
+                <div class="contest-meta-item"><i class="bi bi-clock"></i> {{ c.deadline|date:"M d, Y" }}</div>
+                <div class="contest-meta-item"><i class="bi bi-people"></i> {{ c.submission_count }}/{{ c.max_participants }}</div>
+            </div>
+            <div style="margin-top:16px">
+                {% if c.pk in my_submitted_ids %}
+                <span class="btn-sc btn-outline-sc btn-sm-sc" style="cursor:default;opacity:0.6"><i
+                        class="bi bi-check-circle-fill"></i> Submitted</span>
+                <a href="{% url 'student:leaderboard' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc"><i
+                        class="bi bi-bar-chart-fill"></i> Leaderboard</a>
+                {% else %}
+                <a href="{% url 'student:submit_entry' c.pk %}" class="btn-sc btn-primary-sc btn-sm-sc"><i
+                        class="bi bi-send-fill"></i> Submit Entry</a>
+                <a href="{% url 'student:contest_detail' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc">Details</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display:flex;justify-content:center;gap:8px;margin-top:24px;align-items:center">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}" class="btn-sc btn-outline-sc btn-sm-sc">← Prev</a>
+    {% endif %}
+    <span style="font-size:13px;color:var(--text-muted)">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&q={{ q }}" class="btn-sc btn-outline-sc btn-sm-sc">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state">
+            <div class="empty-state-icon">🏆</div>
+            <div class="empty-state-title">No open contests right now</div>
+            <div class="empty-state-desc">Check back later for new contests from tutors.</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

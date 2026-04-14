@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Tutor Profile - {{ application.user.get_full_name }}{% endblock %}
+{% block page_title %}Tutor Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display:flex;align-items:center;gap:16px;">
+        <a href="{% url 'college:tutor_applications' %}" class="btn-sc btn-outline-sc btn-sm-sc" style="padding: 6px 10px;">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <h1>{{ application.user.get_full_name }}'s Profile</h1>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;margin-top:20px;">
+    <!-- Profile Card -->
+    <div class="card" style="text-align:center;">
+        <div class="card-body">
+            <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:white;margin:0 auto 16px;">
+                {% if application.user.profile_picture %}
+                    <img src="{{ application.user.profile_picture.url }}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;">
+                {% else %}
+                    {{ application.user.first_name|first|upper }}{{ application.user.last_name|first|upper }}
+                {% endif %}
+            </div>
+            
+            <h3 style="margin: 0; font-size: 18px; font-weight: 700;">{{ application.user.get_full_name }}</h3>
+            <p style="color:var(--text-muted); font-size: 14px; margin-bottom:12px;">@{{ application.user.username }}</p>
+            
+            <span class="badge badge-{{ application.status }}" style="font-size: 13px; padding: 6px 12px; margin-bottom: 20px; display:inline-block;">
+                Status: {{ application.get_status_display }}
+            </span>
+            
+            {% if application.status == 'pending' %}
+            <div style="display:flex; gap: 10px; justify-content:center; margin-top: 20px;">
+                <form method="post" action="{% url 'college:approve_tutor' application.pk %}">
+                    {% csrf_token %}
+                    <button class="btn-sc btn-success-sc" type="submit">
+                        <i class="bi bi-check-lg"></i> Approve
+                    </button>
+                </form>
+                <button class="btn-sc btn-danger-sc" onclick="document.getElementById('rejectModal').style.display='flex'">
+                    <i class="bi bi-x-lg"></i> Reject
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Application Details Card -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-person-lines-fill me-2" style="color:var(--primary)"></i>Application Details</div>
+        </div>
+        <div class="card-body">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Email Address</strong>
+                    <div style="font-size: 15px;">{{ application.user.email }}</div>
+                </div>
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Phone Number</strong>
+                    <div style="font-size: 15px;">{{ application.user.phone|default:"Not provided" }}</div>
+                </div>
+                
+                <div style="grid-column: 1 / -1;">
+                    <hr style="border-color:var(--border-color); margin: 0;">
+                </div>
+
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Area of Expertise</strong>
+                    <div style="font-size: 15px;">{{ application.expertise }}</div>
+                </div>
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Qualification</strong>
+                    <div style="font-size: 15px;">{{ application.qualification }}</div>
+                </div>
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Years of Experience</strong>
+                    <div style="font-size: 15px;">{{ application.experience_years }} years</div>
+                </div>
+                <div>
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px">Application Date</strong>
+                    <div style="font-size: 15px;">{{ application.applied_at|date:"F j, Y, g:i a" }}</div>
+                </div>
+                
+                {% if application.user.bio %}
+                <div style="grid-column: 1 / -1;">
+                    <hr style="border-color:var(--border-color); margin: 0;">
+                </div>
+                <div style="grid-column: 1 / -1;">
+                    <strong style="display:block; font-size: 12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px">About Me (Bio)</strong>
+                    <div style="font-size: 14px; line-height: 1.6;">{{ application.user.bio }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+{% if application.status == 'pending' %}
+<div id="rejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
+    <div class="card" style="width:420px;max-width:90vw">
+        <div class="card-header">
+            <div class="card-title">Reject Application</div>
+            <button onclick="document.getElementById('rejectModal').style.display='none'" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px">×</button>
+        </div>
+        <div class="card-body">
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Provide a reason for rejecting <strong>{{ application.user.get_full_name }}</strong>'s application.</p>
+            <form id="rejectForm" method="post" action="{% url 'college:reject_tutor' application.pk %}">
+                {% csrf_token %}
+                <textarea name="rejection_reason" class="form-control" rows="3" placeholder="Rejection reason (optional)..."></textarea>
+                <button type="submit" class="btn-sc btn-danger-sc mt-3" style="width:100%;justify-content:center">Confirm Rejection</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

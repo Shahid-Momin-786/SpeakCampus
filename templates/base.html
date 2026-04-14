@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SpeakCampus{% endblock %} | EdTech Dashboard</title>
+    <meta name="description"
+        content="SpeakCampus - The premier platform for speaking contests and public speaking excellence.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="{% url 'core:home' %}" class="sidebar-logo">
+            <div class="sidebar-logo-icon">🎤</div>
+            <div>
+                <div class="sidebar-logo-text">SpeakCampus</div>
+                <div class="sidebar-logo-sub">EdTech Platform</div>
+            </div>
+        </a>
+
+        {% if user.is_authenticated %}
+        <div class="sidebar-user">
+            <div class="sidebar-avatar">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Avatar">
+                {% else %}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                {% endif %}
+            </div>
+            <div>
+                <div class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</div>
+                {% if user.is_college_admin %}
+                <span class="sidebar-user-role role-college">College Admin</span>
+                {% elif user.is_tutor %}
+                <span class="sidebar-user-role role-tutor">Tutor</span>
+                {% else %}
+                <span class="sidebar-user-role role-student">Student</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <nav class="sidebar-nav">
+            {% if user.is_authenticated %}
+            {% if user.is_college_admin %}
+            <div class="sidebar-section-label">Admin Panel</div>
+            <a href="{% url 'college:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' and                 request.resolver_match.app_name == 'college' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-grid-fill"></i></div> Dashboard
+            </a>
+            <a href="{% url 'college:tutor_applications' %}" {% if request.resolver_match.url_name == 'tutor_applications' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-person-check-fill"></i></div> Tutor Approvals
+            </a>
+            <a href="{% url 'college:all_students' %}" {% if request.resolver_match.url_name == 'all_students' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-people-fill"></i></div> All Students
+            </a>
+            <a href="{% url 'college:all_contests' %}" {% if request.resolver_match.url_name == 'all_contests' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-trophy-fill"></i></div> All Contests
+            </a>
+            <a href="{% url 'college:announcements' %}" {% if request.resolver_match.url_name == 'announcements' and request.resolver_match.app_name == 'college' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-megaphone-fill"></i></div> Announcements
+            </a>
+
+            {% elif user.is_tutor %}
+            <div class="sidebar-section-label">Tutor Panel</div>
+            <a href="{% url 'tutor:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' and                 request.resolver_match.app_name == 'tutor' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-grid-fill"></i></div> Dashboard
+            </a>
+            <a href="{% url 'tutor:college_list' %}" {% if request.resolver_match.url_name == 'college_list' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-building-fill"></i></div> Colleges
+            </a>
+            <a href="{% url 'tutor:my_contests' %}" {% if request.resolver_match.url_name == 'my_contests' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-trophy-fill"></i></div> My Contests
+            </a>
+            <a href="{% url 'tutor:create_contest' %}" {% if request.resolver_match.url_name == 'create_contest' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-plus-circle-fill"></i></div> Create Contest
+            </a>
+            <a href="{% url 'tutor:announcements' %}" {% if request.resolver_match.url_name == 'announcements' and request.resolver_match.app_name == 'tutor' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-megaphone-fill"></i></div> Announcements
+            </a>
+
+            {% else %}
+            <div class="sidebar-section-label">Student Panel</div>
+            <a href="{% url 'student:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' and                 request.resolver_match.app_name == 'student' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-grid-fill"></i></div> Dashboard
+            </a>
+            <a href="{% url 'student:contest_list' %}" {% if request.resolver_match.url_name == 'contest_list' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-trophy-fill"></i></div> Contests
+            </a>
+            <a href="{% url 'student:my_submissions' %}" {% if request.resolver_match.url_name == 'my_submissions' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-send-fill"></i></div> My Submissions
+            </a>
+            <a href="{% url 'student:announcements' %}" {% if request.resolver_match.url_name == 'announcements' and                 request.resolver_match.app_name == 'student' %}class="active" {% endif %}>
+                <div class="nav-icon"><i class="bi bi-megaphone-fill"></i></div> Announcements
+            </a>
+            {% endif %}
+
+            <div class="sidebar-section-label" style="margin-top:8px">Account</div>
+            <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}class="active" {%                 endif %}>
+                <div class="nav-icon"><i class="bi bi-person-fill"></i></div> My Profile
+            </a>
+            {% endif %}
+        </nav>
+
+        {% if user.is_authenticated %}
+        <div class="sidebar-footer">
+            <a href="{% url 'accounts:logout' %}">
+                <i class="bi bi-box-arrow-left"></i> Sign Out
+            </a>
+        </div>
+        {% endif %}
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div style="display:flex;align-items:center;gap:16px">
+                <button class="topbar-btn d-lg-none" onclick="toggleSidebar()"
+                    style="background:none;border:none;cursor:pointer;color:#fff;font-size:20px;">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            </div>
+            <div class="topbar-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:profile' %}" class="topbar-btn"><i class="bi bi-person"></i></a>
+                <a href="{% url 'accounts:logout' %}" class="topbar-btn"><i class="bi bi-box-arrow-right"></i></a>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-sc btn-primary-sc btn-sm-sc">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-2" role="alert">
+                {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+                {% elif message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
+                {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+                {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+                {{ message }}
+                <button type="button" onclick="this.parentElement.remove()"
+                    style="background:none;border:none;cursor:pointer;color:inherit;margin-left:auto;font-size:16px;">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        // Auto-close messages
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(a => a.remove());
+        }, 5000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

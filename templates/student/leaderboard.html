@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard - {{ contest.title }}{% endblock %}
+{% block page_title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏆 {{ contest.title }}</h1>
+    <p>{{ submissions|length }} ranked participants</p>
+</div>
+
+{% if my_submission and my_submission.is_graded %}
+<div
+    style="background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(67,216,201,0.1));border:1px solid rgba(108,99,255,0.3);border-radius:14px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:16px">
+    <div
+        style="width:52px;height:52px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex-shrink:0">
+        {{ my_submission.score }}</div>
+    <div>
+        <div style="font-size:16px;font-weight:700">Your Score: {{ my_submission.score }}/100</div>
+        {% if my_submission.feedback %}<div style="font-size:13px;color:var(--text-muted);margin-top:4px">Feedback: {{ my_submission.feedback }}</div>{% endif %}
+    </div>
+</div>
+{% elif my_submission %}
+<div
+    style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.3);border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:14px;color:var(--warning)">
+    <i class="bi bi-hourglass me-2"></i>Your submission is awaiting grading by the tutor.
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        {% if submissions %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th style="width:60px">Rank</th>
+                    <th>Student</th>
+                    <th>Submission</th>
+                    <th>Score</th>
+                    <th>Score Bar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr {% if my_submission and sub.student == user %}style="background:rgba(108,99,255,0.08)" {% endif %}>
+                    <td>
+                        <div
+                            class="rank-badge rank-{% if sub.display_rank <= 3 %}{{ sub.display_rank }}{% else %}n{% endif %}">
+                            {{ sub.display_rank }}</div>
+                    </td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div class="avatar-sm">{{ sub.student.first_name|first }}{{ sub.student.last_name|first }}
+                            </div>
+                            <div>
+                                <div style="font-size:13px;font-weight:600">{{ sub.student.get_full_name }}</div>
+                                <div style="font-size:11px;color:var(--text-muted)">{{ sub.submitted_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ sub.title }}</td>
+                    <td style="font-size:20px;font-weight:800;color:var(--primary)">{{ sub.score }}</td>
+                    <td style="width:160px">
+                        <div style="font-size:11px;color:var(--text-muted)">{{ sub.score }}/100</div>
+                        <div class="progress-bar-custom" style="margin-top:4px">
+                            <div class="progress-fill" style="width:{{ sub.score }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-title">No graded submissions yet</div>
+            <div class="empty-state-desc">Leaderboard updates when submissions are graded by the tutor.</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+<div style="margin-top:16px"><a href="{% url 'student:contest_list' %}" class="btn-sc btn-outline-sc"><i
+            class="bi bi-arrow-left"></i> Back to Contests</a></div>
+{% endblock %}

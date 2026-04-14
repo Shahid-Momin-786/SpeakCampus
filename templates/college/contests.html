@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}All Contests{% endblock %}
+{% block page_title %}All Contests{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+        <h1>All Contests</h1>
+        <p>{{ contests|length }} contests on the platform</p>
+    </div>
+    <div style="display:flex;gap:10px">
+        <a href="{% url 'college:export_scores' %}" class="btn-sc btn-outline-sc">📥 Export Scores CSV</a>
+        <a href="{% url 'college:create_contest' %}" class="btn-sc btn-primary-sc">+ Create Contest</a>
+    </div>
+</div>
+
+{% if contest_requests %}
+<div class="card" style="margin-bottom: 24px;">
+    <div class="card-header" style="background: rgba(243,156,18,0.1); border-bottom: 1px solid rgba(243,156,18,0.3);">
+        <div class="card-title" style="color: var(--warning);"><i class="bi bi-hourglass-split me-2"></i>Pending Contest Requests ({{ contest_requests|length }})</div>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Requested By</th>
+                    <th>Proposed Deadline</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in contest_requests %}
+                <tr>
+                    <td style="font-weight:600;font-size:13px">{{ req.title }}
+                        <div style="font-size:11px; font-weight:normal; color:var(--text-muted); margin-top:4px;">{{ req.description|truncatechars:60 }}</div>
+                    </td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ req.get_category_display }}</td>
+                    <td style="font-size:13px">{{ req.tutor.get_full_name }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ req.proposed_deadline|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <div style="display:flex;gap:8px">
+                            <form method="post" action="{% url 'college:approve_contest_request' req.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="btn-sc btn-success-sc btn-sm-sc" type="submit"><i class="bi bi-check-lg"></i> Approve</button>
+                            </form>
+                            <button class="btn-sc btn-danger-sc btn-sm-sc" onclick="showRejectModal({{ req.pk }}, '{{ req.title }}')"><i class="bi bi-x-lg"></i> Reject</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
+    <div class="card" style="width:420px;max-width:90vw">
+        <div class="card-header">
+            <div class="card-title">Reject Contest Request</div>
+            <button onclick="hideRejectModal()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px">×</button>
+        </div>
+        <div class="card-body">
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Rejecting <strong id="rejectTitle"></strong>.</p>
+            <form id="rejectForm" method="post">
+                {% csrf_token %}
+                <textarea name="rejection_reason" class="form-control" rows="3" placeholder="Rejection reason (optional)..."></textarea>
+                <button type="submit" class="btn-sc btn-danger-sc mt-3" style="width:100%;justify-content:center">Confirm Rejection</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function showRejectModal(pk, title) {
+        document.getElementById('rejectTitle').textContent = title;
+        document.getElementById('rejectForm').action = `/college/contests/${pk}/reject/`;
+        document.getElementById('rejectModal').style.display = 'flex';
+    }
+    function hideRejectModal() { 
+        document.getElementById('rejectModal').style.display = 'none'; 
+    }
+</script>
+{% endif %}
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        {% if contests %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Contest</th>
+                    <th>Category</th>
+                    <th>Created By</th>
+                    <th>Assigned Tutor</th>
+                    <th>Deadline</th>
+                    <th>Entries</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in contests %}
+                <tr>
+                    <td style="font-weight:600;font-size:13px"><a href="{% url 'college:contest_detail' c.pk %}" style="text-decoration:none;color:var(--text-light)">{{ c.title }}</a>{% if c.college %}<br><small style="font-weight:normal;color:var(--text-muted)">{{ c.college.name }}</small>{% endif %}</td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ c.get_category_display }}</td>
+                    <td style="font-size:13px">{{ c.created_by.get_full_name }}</td>
+                    <td style="font-size:13px;color:var(--text-muted)">
+                        {{ c.assigned_tutor.get_full_name|default:"— Not assigned" }}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ c.deadline|date:"M d, Y H:i" }}</td>
+                    <td style="font-size:13px">{{ c.submission_count }}</td>
+                    <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+                    <td>
+                        <a href="{% url 'college:contest_detail' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc" style="font-size:11px;padding:4px 8px">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🏆</div>
+            <div class="empty-state-title">No contests yet</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

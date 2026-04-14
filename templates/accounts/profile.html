@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Profile</h1>
+    <p>Manage your account information and preferences.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start">
+
+    {# ── LEFT: Avatar + compact role info ────────────────────────────────── #}
+    <div class="card">
+        <div class="card-body" style="padding:24px 20px">
+
+            {# Avatar #}
+            <div style="text-align:center;margin-bottom:16px">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto 12px;overflow:hidden">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover">
+                    {% else %}
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div style="font-size:16px;font-weight:800">{{ user.get_full_name|default:user.username }}</div>
+                <div style="margin-top:5px">
+                    {% if user.is_college_admin %}<span class="sidebar-user-role role-college" style="font-size:11px">College Admin</span>
+                    {% elif user.is_tutor %}<span class="sidebar-user-role role-tutor" style="font-size:11px">Tutor</span>
+                    {% else %}<span class="sidebar-user-role role-student" style="font-size:11px">Student</span>{% endif %}
+                </div>
+            </div>
+
+            {# Meta info #}
+            <div style="font-size:12px;color:var(--text-muted);border-top:1px solid var(--border-color);padding-top:14px;padding-bottom:14px;display:flex;flex-direction:column;gap:8px">
+                {% if user.email %}
+                <div><i class="bi bi-envelope me-2"></i>{{ user.email|truncatechars:26 }}</div>
+                {% endif %}
+                {% if user.is_student and user.student_profile.college %}
+                <div><i class="bi bi-building me-2"></i>{{ user.student_profile.college.name|truncatechars:24 }}</div>
+                {% endif %}
+                <div><i class="bi bi-calendar3 me-2"></i>Since {{ user.date_joined|date:"M Y" }}</div>
+            </div>
+
+            {# ── STUDENT: 2x2 Stats Grid + Last 2 submissions ─────────────── #}
+            {% if user.is_student %}
+            <div style="border-top:1px solid var(--border-color);padding-top:14px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px">Statistics</div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--primary)">{{ card_stats.avg_score }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Avg Score</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--accent)">{{ card_stats.best_score }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Best Score</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--warning)">{{ card_stats.rank }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Rank</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--success)">{{ card_stats.total_subs }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Submissions</div>
+                    </div>
+                </div>
+
+                {# Last 2 submissions #}
+                {% if card_stats.recent_subs %}
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px">Recent Activity</div>
+                {% for sub in card_stats.recent_subs %}
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+                    <div style="min-width:0;flex:1">
+                        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ sub.contest.title }}">{{ sub.contest.title|truncatechars:20 }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:1px">{{ sub.submitted_at|date:"M d" }}</div>
+                    </div>
+                    {% if sub.is_graded %}
+                    <span style="font-size:13px;font-weight:800;margin-left:8px;color:{% if sub.score >= 75 %}var(--success){% elif sub.score >= 50 %}var(--warning){% else %}var(--danger){% endif %}">{{ sub.score }}</span>
+                    {% else %}
+                    <span style="font-size:10px;font-weight:600;color:var(--text-muted);margin-left:8px;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px">Pending</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# ── TUTOR: 2x2 Stats Grid + Last 2 gradings ──────────────────── #}
+            {% if user.is_tutor %}
+            <div style="border-top:1px solid var(--border-color);padding-top:14px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px">Impact Overview</div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--primary)">{{ card_stats.total_graded }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Graded Total</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--accent)">{{ card_stats.avg_given }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Avg Given</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--info)">{{ card_stats.students_reached }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Students</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--success)">{{ card_stats.approved_colleges }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Colleges</div>
+                    </div>
+                </div>
+
+                {% if card_stats.recent_graded %}
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px">Recent Gradings</div>
+                {% for sc in card_stats.recent_graded %}
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+                    <div style="min-width:0;flex:1">
+                        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sc.submission.student.get_full_name|default:sc.submission.student.username|truncatechars:18 }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:1px">{{ sc.graded_at|date:"M d" }}</div>
+                    </div>
+                    <span style="font-size:13px;font-weight:800;margin-left:8px;color:{% if sc.total >= 75 %}var(--success){% elif sc.total >= 50 %}var(--warning){% else %}var(--danger){% endif %}">{{ sc.total }}</span>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# ── COLLEGE ADMIN: 2x2 Stats Grid ────────────────────────────── #}
+            {% if user.is_college_admin %}
+            <div style="border-top:1px solid var(--border-color);padding-top:14px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px">Institution Overview</div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--primary)">{{ card_stats.total_students }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Students</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--accent)">{{ card_stats.active_tutors }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Active Tutors</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:var(--info)">{{ card_stats.total_contests }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Contests</div>
+                    </div>
+                    <div style="text-align:center;padding:10px 5px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px">
+                        <div style="font-size:18px;font-weight:900;color:{% if card_stats.pending_apps > 0 %}var(--warning){% else %}var(--text-muted){% endif %}">{{ card_stats.pending_apps }}</div>
+                        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Pending Apps</div>
+                    </div>
+                </div>
+
+                {% if card_stats.pending_apps > 0 %}
+                <a href="{% url 'college:tutor_applications' %}" class="btn-sc btn-primary-sc" style="display:block;width:100%;text-align:center;font-size:12px;padding:8px;border-radius:8px">
+                    Review Applications
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {# ── RIGHT: Edit form ──────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-pencil-fill me-2"></i>Edit Profile</div>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <label class="form-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Bio</label>
+                    {{ form.bio }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Profile Picture</label>
+                    {{ form.profile_picture }}
+                </div>
+
+                {% if role_form %}
+                <hr style="margin:24px 0;border-color:var(--border-color)">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:16px">
+                    {% if user.is_student %}Student Details
+                    {% elif user.is_tutor %}Tutor Qualifications
+                    {% elif user.is_college_admin %}Institution Info{% endif %}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    {% for field in role_form %}
+                    <div>
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div style="font-size:11px;color:var(--text-muted);margin-top:4px">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn-sc btn-primary-sc" style="margin-top:10px">
+                    <i class="bi bi-check-circle-fill" style="margin-right:6px"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

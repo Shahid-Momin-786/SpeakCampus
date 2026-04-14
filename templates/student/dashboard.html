@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p>Track your progress, explore contests, and climb the leaderboard.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+        <div class="stat-value">{{ total_submissions }}</div>
+        <div class="stat-label">Submissions</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon"><i class="bi bi-patch-check-fill"></i></div>
+        <div class="stat-value">{{ graded_count }}</div>
+        <div class="stat-label">Graded</div>
+    </div>
+    <div class="stat-card pink">
+        <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+        <div class="stat-value">{{ open_contests }}</div>
+        <div class="stat-label">Open Contests</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon"><i class="bi bi-bar-chart-fill"></i></div>
+        <div class="stat-value">{{ profile.total_score }}</div>
+        <div class="stat-label">Total Score</div>
+    </div>
+</div>
+
+<!-- Announcements -->
+{% if recent_announcements %}
+<div class="card" style="margin-top:20px;border-left:4px solid var(--primary)">
+    <div class="card-header" style="border-bottom:none;padding-bottom:0">
+        <div class="card-title"><i class="bi bi-megaphone-fill me-2" style="color:var(--primary)"></i>Recent
+            Announcements</div>
+    </div>
+    <div class="card-body">
+        {% for ann in recent_announcements %}
+        <div style="margin-bottom:{% if not forloop.last %}16px{% else %}0{% endif %}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <div style="font-weight:600;font-size:14px">{{ ann.title }}</div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ ann.created_at|date:"M d" }}</div>
+            </div>
+            <div style="color:var(--text-muted);font-size:13px">{{ ann.body|truncatechars:120 }}</div>
+        </div>
+        {% endfor %}
+        <div style="margin-top:12px">
+            <a href="{% url 'student:announcements' %}"
+                style="font-size:12px;font-weight:600;color:var(--primary);text-decoration:none">View All Announcements
+                →</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Available Contests -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-trophy me-2" style="color:var(--primary)"></i>Open Contests</div>
+            <a href="{% url 'student:contest_list' %}" class="btn-sc btn-outline-sc btn-sm-sc">Browse All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+            {% if available_contests %}
+            {% for c in available_contests %}
+            <div
+                style="padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:12px">
+                <div
+                    style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(67,216,201,0.15));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
+                    🏆</div>
+                <div style="flex:1">
+                    <div style="font-size:13px;font-weight:600">{{ c.title }}{% if c.college %} <span style="font-weight:normal;color:var(--text-muted)">| {{ c.college.name }}</span>{% endif %}</div>
+                    <div style="font-size:11px;color:var(--text-muted)">{{ c.get_category_display }} · Due {{ c.deadline|date:"M d" }}</div>
+                </div>
+                <a href="{% url 'student:submit_entry' c.pk %}" class="btn-sc btn-primary-sc btn-sm-sc">Submit</a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state" style="padding:40px">
+                <div class="empty-state-icon">✅</div>
+                <div class="empty-state-title">You've entered all open contests!</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- My Submissions -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-send me-2" style="color:var(--accent)"></i>My Recent Submissions
+            </div>
+            <a href="{% url 'student:my_submissions' %}" class="btn-sc btn-outline-sc btn-sm-sc">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+            {% if my_submissions %}
+            {% for sub in my_submissions %}
+            <div style="padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.04)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                    <div style="font-size:13px;font-weight:600">{{ sub.contest.title }}</div>
+                    {% if sub.is_graded %}<span style="font-size:13px;font-weight:700;color:var(--primary)">{{ sub.score }}/100</span>{% else %}<span class="badge badge-pending">Pending</span>{% endif %}
+                </div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ sub.title }} · {{ sub.submitted_at|date:"M d, Y" }}</div>
+                {% if sub.is_graded %}
+                <div class="progress-bar-custom" style="margin-top:8px">
+                    <div class="progress-fill" style="width:{{ sub.score }}%"></div>
+                </div>
+                {% endif %}
+                {% if sub.feedback %}<div
+                    style="font-size:11px;color:var(--text-muted);margin-top:6px;font-style:italic">"{{ sub.feedback|truncatechars:80 }}"</div>{% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state" style="padding:40px">
+                <div class="empty-state-icon">📝</div>
+                <div class="empty-state-title">No submissions yet</div>
+                <div class="empty-state-desc">Find a contest and submit your first entry!</div><a
+                    href="{% url 'student:contest_list' %}" class="btn-sc btn-primary-sc"><i class="bi bi-trophy"></i>
+                    Browse Contests</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Top Performers -->
+{% if top_submissions %}
+<div class="card" style="margin-top:20px">
+    <div class="card-header">
+        <div class="card-title">🏅 Top Performers</div>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th>Contest</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in top_submissions %}
+                <tr>
+                    <td>
+                        <div
+                            class="rank-badge rank-{% if forloop.counter <= 3 %}{{ forloop.counter }}{% else %}n{% endif %}">
+                            {{ forloop.counter }}</div>
+                    </td>
+                    <td style="font-weight:600;font-size:13px">{{ sub.student.get_full_name }}</td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ sub.contest.title }}</td>
+                    <td>
+                        <div style="font-weight:700;color:var(--primary)">{{ sub.score }}/100</div>
+                        <div class="progress-bar-custom" style="width:100px;margin-top:4px">
+                            <div class="progress-fill" style="width:{{ sub.score }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

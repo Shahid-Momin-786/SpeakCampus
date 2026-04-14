@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}My Submissions{% endblock %}
+{% block page_title %}My Submissions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Submissions</h1>
+    <p>{{ page_obj.paginator.count }} submission{{ page_obj.paginator.count|pluralize }} across all contests.</p>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:0">
+        {% if submissions %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Contest</th>
+                    <th>Title</th>
+                    <th>Submitted</th>
+                    <th>Score</th>
+                    <th>Feedback</th>
+                    <th>Leaderboard</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;font-size:13px">{{ sub.contest.title }}</div>
+                        <div style="font-size:11px;color:var(--accent)">{{ sub.contest.get_category_display }}</div>
+                    </td>
+                    <td style="font-size:13px">{{ sub.title }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ sub.submitted_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if sub.is_graded %}
+                        <div style="font-size:18px;font-weight:800;color:var(--primary)">{{ sub.score }}</div>
+                        <div class="progress-bar-custom" style="width:80px;margin-top:4px">
+                            <div class="progress-fill" style="width:{{ sub.score }}%"></div>
+                        </div>
+                        {% else %}
+                        <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted);max-width:200px">{{ sub.feedback|default:"—"|truncatechars:60 }}</td>
+                    <td>
+                        {% if sub.is_graded %}
+                        <a href="{% url 'student:leaderboard' sub.contest.pk %}"
+                            class="btn-sc btn-outline-sc btn-sm-sc"><i class="bi bi-bar-chart-fill"></i></a>
+                        {% else %}<span style="color:var(--text-muted);font-size:13px">—</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div style="display:flex;justify-content:center;gap:8px;padding:16px;border-top:1px solid var(--border-color)">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn-sc btn-outline-sc btn-sm-sc">← Prev</a>
+            {% endif %}
+            <span style="font-size:13px;color:var(--text-muted);padding:6px 10px">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn-sc btn-outline-sc btn-sm-sc">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📬</div>
+            <div class="empty-state-title">No submissions yet</div>
+            <div class="empty-state-desc">Browse contests and submit your first speaking entry!</div>
+            <a href="{% url 'student:contest_list' %}" class="btn-sc btn-primary-sc"><i class="bi bi-trophy-fill"></i>
+                Browse Contests</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

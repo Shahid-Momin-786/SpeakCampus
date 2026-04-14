@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakCampus - Find Your Voice, Lead the Stage</title>
+    <meta name="description" content="SpeakCampus is the premier EdTech platform for speaking contests, public speaking excellence and student growth.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="landing-nav">
+    <a href="{% url 'core:home' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">🎤</div>
+        <span style="font-size:18px;font-weight:800;color:#fff">SpeakCampus</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:12px">
+        <a href="{% url 'accounts:login' %}" class="btn-sc btn-outline-sc btn-sm-sc">Sign In</a>
+        <a href="{% url 'accounts:register_student' %}" class="btn-sc btn-primary-sc btn-sm-sc">Get Started</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-orb1"></div>
+    <div class="hero-orb2"></div>
+    <div class="hero-content">
+        <div class="hero-tag">
+            <i class="bi bi-stars"></i> #1 Speaking Platform for Students
+        </div>
+        <h1 class="hero-title">
+            Find Your Voice,<br>
+            <span>Lead the Stage</span>
+        </h1>
+        <p class="hero-desc">
+            SpeakCampus is the all-in-one EdTech platform where students discover their speaking potential through contests, expert tutoring, and real-time leaderboards.
+        </p>
+        <div class="hero-cta">
+            <a href="{% url 'accounts:register_student' %}" class="btn-sc btn-primary-sc" style="font-size:15px;padding:14px 28px">
+                <i class="bi bi-mortarboard-fill"></i> Join as Student
+            </a>
+            <a href="{% url 'accounts:register_tutor' %}" class="btn-sc btn-outline-sc" style="font-size:15px;padding:14px 28px">
+                <i class="bi bi-person-badge-fill"></i> Become a Tutor
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div>
+                <div class="hero-stat-num" style="background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ total_students }}+</div>
+                <div class="hero-stat-label">Students</div>
+            </div>
+            <div>
+                <div class="hero-stat-num" style="background:linear-gradient(135deg,var(--secondary),var(--warning));-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ total_tutors }}+</div>
+                <div class="hero-stat-label">Expert Tutors</div>
+            </div>
+            <div>
+                <div class="hero-stat-num" style="background:linear-gradient(135deg,var(--accent),var(--success));-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ total_contests }}+</div>
+                <div class="hero-stat-label">Live Contests</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features-section">
+    <div style="max-width:1200px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:60px">
+            <div class="section-tag">Why SpeakCampus?</div>
+            <h2 class="section-title" style="margin:0 auto">Everything you need to excel</h2>
+        </div>
+        <div class="contest-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(108,99,255,0.15);color:var(--primary)">🏆</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Live Contests</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Participate in debates, speeches, extempore, and storytelling contests curated by expert tutors.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(67,216,201,0.15);color:var(--accent)">📊</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Live Leaderboards</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Track your progress, see how you rank, and compete for the top spot on real-time leaderboards.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(255,101,132,0.15);color:var(--secondary)">🎓</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Expert Tutors</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Get personalized feedback from verified tutors who evaluate your submissions with detailed scoring.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(46,204,113,0.15);color:var(--success)">🛡️</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Role-Based Access</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Separate dashboards for students, tutors and college admins — everyone sees exactly what they need.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(243,156,18,0.15);color:var(--warning)">⚡</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Instant Submissions</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Submit your speech via text, audio, or video — all formats supported for maximum flexibility.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(52,152,219,0.15);color:var(--info)">📈</div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:10px">Progress Tracking</h3>
+                <p style="font-size:14px;color:var(--text-muted);line-height:1.6">Watch your scores grow, contests won, and speaking skills improve over time on your dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Contests -->
+{% if recent_contests %}
+<section style="padding:80px 60px;background:var(--dark)">
+    <div style="max-width:1200px;margin:0 auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:16px">
+            <div>
+                <div class="section-tag">Open Now</div>
+                <h2 class="section-title" style="margin:0">Live Contests</h2>
+            </div>
+            <a href="{% url 'accounts:register_student' %}" class="btn-sc btn-primary-sc">
+                <i class="bi bi-arrow-right"></i> Join to Participate
+            </a>
+        </div>
+        <div class="contest-grid">
+            {% for contest in recent_contests %}
+            <div class="contest-card" style="cursor:default">
+                <div class="contest-card-header">
+                    <div class="contest-category">{{ contest.get_category_display }}</div>
+                    <div class="contest-title">{{ contest.title }}</div>
+                    <span class="badge badge-open">Open</span>
+                </div>
+                <div class="contest-card-body">
+                    <p class="contest-desc">{{ contest.description|truncatechars:100 }}</p>
+                    <div class="contest-meta">
+                        <div class="contest-meta-item"><i class="bi bi-person"></i> {{ contest.created_by.get_full_name }}</div>
+                        <div class="contest-meta-item"><i class="bi bi-clock"></i> Due {{ contest.deadline|date:"M d" }}</div>
+                        <div class="contest-meta-item"><i class="bi bi-send"></i> {{ contest.submission_count }} entries</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Banner -->
+<section style="padding:80px 60px;background:linear-gradient(135deg,var(--dark-sidebar),var(--dark-card))">
+    <div style="max-width:700px;margin:0 auto;text-align:center">
+        <div style="font-size:48px;margin-bottom:20px">🎤</div>
+        <h2 style="font-size:36px;font-weight:900;margin-bottom:16px">Ready to speak up?</h2>
+        <p style="font-size:16px;color:var(--text-muted);margin-bottom:32px;line-height:1.7">
+            Join thousands of students already improving their public speaking skills on SpeakCampus.
+        </p>
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+            <a href="{% url 'accounts:register_student' %}" class="btn-sc btn-primary-sc" style="font-size:15px;padding:14px 32px">
+                <i class="bi bi-mortarboard-fill"></i> Start as Student
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn-sc btn-outline-sc" style="font-size:15px;padding:14px 32px">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer style="background:var(--dark-card);border-top:1px solid var(--border-color);padding:32px 60px;">
+    <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:8px;display:flex;align-items:center;justify-content:center;">🎤</div>
+            <span style="font-weight:700">SpeakCampus</span>
+        </div>
+        <span style="font-size:13px;color:var(--text-muted)">© 2025 SpeakCampus. All rights reserved.</span>
+        <div style="display:flex;gap:12px">
+            <a href="{% url 'accounts:login' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none">Sign In</a>
+            <a href="{% url 'accounts:register_student' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none">Register</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

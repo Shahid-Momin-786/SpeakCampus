@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ contest.title }}{% endblock %}
+{% block page_title %}{{ contest.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+        <a href="{% url 'college:all_contests' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none"><i class="bi bi-arrow-left me-1"></i>Back to Contests</a>
+        <h1 style="margin-top:10px">{{ contest.title }}</h1>
+        <div style="display:flex;gap:15px;align-items:center;margin-top:8px">
+            <span class="badge badge-{{ contest.status }}">{{ contest.get_status_display }}</span>
+            <span style="font-size:13px;color:var(--text-muted)"><i class="bi bi-tag-fill me-1"></i>{{ contest.get_category_display }}</span>
+            <span style="font-size:13px;color:var(--text-muted)"><i class="bi bi-clock-fill me-1"></i>Deadline: {{ contest.deadline|date:"M d, Y H:i" }}</span>
+        </div>
+    </div>
+    <div style="display:flex;gap:10px">
+        <div class="stat-card purple" style="padding:10px 20px;min-width:120px;text-align:center">
+            <div class="stat-value" style="font-size:20px;margin-bottom:2px">{{ total_submissions }}</div>
+            <div class="stat-label" style="font-size:11px">Total Entries</div>
+        </div>
+        <div class="stat-card teal" style="padding:10px 20px;min-width:120px;text-align:center">
+            <div class="stat-value" style="font-size:20px;margin-bottom:2px">{{ graded_submissions }}</div>
+            <div class="stat-label" style="font-size:11px">Graded</div>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start">
+    {# ── LEADERBOARD & SUBMISSIONS ─────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <div class="card-title"><i class="bi bi-trophy-fill me-2" style="color:var(--warning)"></i>Leaderboard & Submissions</div>
+        </div>
+        <div class="card-body" style="padding:0">
+            {% if submissions %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px;text-align:center">Rank</th>
+                        <th>Student</th>
+                        <th>Submission Title</th>
+                        <th>Submitted At</th>
+                        <th style="text-align:right">Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in submissions %}
+                    <tr>
+                        <td style="text-align:center;font-weight:800;color:{% if sub.is_graded and forloop.counter <= 3 %}var(--warning){% else %}var(--text-muted){% endif %}">
+                            {% if sub.is_graded %}#{{ forloop.counter }}{% else %}—{% endif %}
+                        </td>
+                        <td style="font-weight:600">
+                            {{ sub.student.get_full_name|default:sub.student.username }}
+                        </td>
+                        <td style="color:var(--text-muted);font-size:13px">{{ sub.title|truncatechars:35 }}</td>
+                        <td style="font-size:12px;color:var(--text-muted)">{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                        <td style="text-align:right">
+                            {% if sub.is_graded %}
+                            <span style="font-weight:800;font-size:15px;color:{% if sub.score >= 75 %}var(--success){% elif sub.score >= 50 %}var(--warning){% else %}var(--danger){% endif %}">{{ sub.score }}</span>
+                            {% else %}
+                            <span class="badge badge-pending" style="font-size:10px">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <div class="empty-state-title">No submissions yet</div>
+                <div style="font-size:13px;color:var(--text-muted);margin-top:5px">Students haven't submitted anything for this contest.</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── CONTEST DETAILS ───────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-info-circle-fill me-2" style="color:var(--primary)"></i>Contest Info</div>
+        </div>
+        <div class="card-body">
+            <div style="margin-bottom:16px">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Created By</div>
+                <div style="font-size:14px;font-weight:600">{{ contest.created_by.get_full_name|default:contest.created_by.username }}</div>
+            </div>
+            <div style="margin-bottom:16px">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Assigned Tutor</div>
+                <div style="font-size:14px;font-weight:600">
+                    <i class="bi bi-person-badge-fill me-1" style="color:var(--accent)"></i>
+                    {{ contest.assigned_tutor.get_full_name|default:"— Not assigned" }}
+                </div>
+            </div>
+            <div style="margin-bottom:16px">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Description</div>
+                <p style="font-size:13px;line-height:1.5;color:var(--text-light)">{{ contest.description|linebreaksbr }}</p>
+            </div>
+            {% if contest.rules %}
+            <div style="margin-bottom:16px">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Rules</div>
+                <p style="font-size:13px;line-height:1.5;color:var(--text-light)">{{ contest.rules|linebreaksbr }}</p>
+            </div>
+            {% endif %}
+            <div style="padding-top:16px;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:11px;color:var(--text-muted)">Max Participants</div>
+                <div style="font-size:14px;font-weight:700">{{ contest.max_participants }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

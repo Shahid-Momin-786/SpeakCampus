@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Tutor Dashboard{% endblock %}
+{% block page_title %}Tutor Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p>Manage your contests and track student submissions.</p>
+</div>
+
+<!-- Application Status Banner -->
+{% if application %}
+{% if application.status == 'pending' %}
+<div
+    style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.3);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px">
+    <i class="bi bi-hourglass-split" style="color:var(--warning);font-size:20px"></i>
+    <div><strong style="color:var(--warning)">Application Pending</strong>
+        <p style="font-size:13px;color:var(--text-muted);margin:0">Your tutor application is awaiting review by a
+            College Admin. You'll be able to create contests once approved.</p>
+    </div>
+</div>
+{% elif application.status == 'approved' %}
+<div
+    style="background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px">
+    <i class="bi bi-patch-check-fill" style="color:var(--success);font-size:20px"></i>
+    <div><strong style="color:var(--success)">Approved Tutor</strong>
+        <p style="font-size:13px;color:var(--text-muted);margin:0">Your application has been approved. You can now
+            create and manage contests.</p>
+    </div>
+    <a href="{% url 'tutor:create_contest' %}" class="btn-sc btn-primary-sc btn-sm-sc" style="margin-left:auto"><i
+            class="bi bi-plus"></i> New Contest</a>
+</div>
+{% elif application.status == 'rejected' %}
+<div
+    style="background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px">
+    <i class="bi bi-x-circle-fill" style="color:var(--danger);font-size:20px"></i>
+    <div><strong style="color:var(--danger)">Application Rejected</strong>
+        <p style="font-size:13px;color:var(--text-muted);margin:0">{{ application.rejection_reason|default:"Your application was not approved at this time." }}</p>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+        <div class="stat-value">{{ total_contests }}</div>
+        <div class="stat-label">My Contests</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Students Reached</div>
+    </div>
+    <div class="stat-card pink">
+        <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+        <div class="stat-value">{{ total_submissions }}</div>
+        <div class="stat-label">Submissions</div>
+    </div>
+</div>
+
+<!-- Recent Contests -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-trophy me-2" style="color:var(--primary)"></i>My Contests</div>
+        <div style="display:flex;gap:8px">
+            {% if application and application.status == 'approved' %}
+            <a href="{% url 'tutor:create_contest' %}" class="btn-sc btn-primary-sc btn-sm-sc"><i
+                    class="bi bi-plus"></i> New Contest</a>
+            {% endif %}
+            <a href="{% url 'tutor:my_contests' %}" class="btn-sc btn-outline-sc btn-sm-sc">View All</a>
+        </div>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if my_contests %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Submissions</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in my_contests %}
+                <tr>
+                    <td style="font-weight:600;font-size:13px">{{ c.title }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ c.get_category_display }}</td>
+                    <td style="font-size:13px">{{ c.submission_count }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ c.deadline|date:"M d, Y" }}</td>
+                    <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+                    <td><a href="{% url 'tutor:contest_submissions' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc"><i
+                                class="bi bi-eye"></i></a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🏆</div>
+            <div class="empty-state-title">No contests yet</div>
+            <div class="empty-state-desc">Get approved and create your first speaking contest!</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}College Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome back, {{ user.first_name|default:user.username }} 👋</h1>
+    {% if college %}
+    <p>Managing: <strong>{{ college.name }}</strong> (College Code: <code>{{ college.code }}</code>)</p>
+    {% else %}
+    <p>Here's what's happening across the campus today.</p>
+    {% endif %}
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card pink">
+        <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+        <div class="stat-value">{{ total_tutors }}</div>
+        <div class="stat-label">Active Tutors</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+        <div class="stat-value">{{ total_contests }}</div>
+        <div class="stat-label">Total Contests</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon"><i class="bi bi-lightning-fill"></i></div>
+        <div class="stat-value">{{ open_contests }}</div>
+        <div class="stat-label">Open Contests</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon"><i class="bi bi-clock-fill"></i></div>
+        <div class="stat-value">{{ pending_apps }}</div>
+        <div class="stat-label">Pending Applications</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px">
+    <!-- Pending Applications -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-hourglass-split me-2" style="color:var(--warning)"></i>Pending Tutor
+                Applications</div>
+            <a href="{% url 'college:tutor_applications' %}" class="btn-sc btn-outline-sc btn-sm-sc">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+            {% if recent_applications %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Expertise</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in recent_applications %}
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div class="avatar-sm">{{ app.user.first_name|first }}{{ app.user.last_name|first }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">
+                                        <a href="{% url 'college:tutor_detail' app.pk %}" style="text-decoration:none; color:inherit;">{{ app.user.get_full_name }}</a>
+                                    </div>
+                                    <div style="font-size:11px;color:var(--text-muted)">{{ app.applied_at|date:"M d, Y" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:13px;color:var(--text-muted)">{{ app.expertise }}</td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <form method="post" action="{% url 'college:approve_tutor' app.pk %}">{% csrf_token %}
+                                    <button class="btn-sc btn-success-sc btn-sm-sc" type="submit">✓</button>
+                                </form>
+                                <button class="btn-sc btn-danger-sc btn-sm-sc"
+                                    onclick="showRejectModal({{ app.pk }}, '{{ app.user.get_full_name }}')">✗</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">✅</div>
+                <div class="empty-state-title">All caught up!</div>
+                <div class="empty-state-desc">No pending applications</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Contests -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-trophy me-2" style="color:var(--primary)"></i>Recent Contests</div>
+            <a href="{% url 'college:all_contests' %}" class="btn-sc btn-outline-sc btn-sm-sc">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+            {% if recent_contests %}
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th>Contest</th>
+                        <th>Status</th>
+                        <th>Entries</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contest in recent_contests %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;font-size:13px">{{ contest.title }}</div>
+                            <div style="font-size:11px;color:var(--text-muted)">{{ contest.get_category_display }}</div>
+                        </td>
+                        <td><span class="badge badge-{{ contest.status }}">{{ contest.get_status_display }}</span></td>
+                        <td style="font-size:13px">{{ contest.submission_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">🏆</div>
+                <div class="empty-state-title">No contests yet</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
+    <div class="card" style="width:420px;max-width:90vw">
+        <div class="card-header">
+            <div class="card-title">Reject Application</div>
+            <button onclick="hideRejectModal()"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px">×</button>
+        </div>
+        <div class="card-body">
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Provide a reason for rejecting <strong
+                    id="rejectName"></strong>'s application.</p>
+            <form id="rejectForm" method="post">
+                {% csrf_token %}
+                <textarea name="rejection_reason" class="form-control" rows="3"
+                    placeholder="Rejection reason (optional)..."></textarea>
+                <button type="submit" class="btn-sc btn-danger-sc mt-3" style="width:100%;justify-content:center">Reject
+                    Application</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showRejectModal(pk, name) {
+        document.getElementById('rejectName').textContent = name;
+        document.getElementById('rejectForm').action = `/college/tutors/${pk}/reject/`;
+        document.getElementById('rejectModal').style.display = 'flex';
+    }
+    function hideRejectModal() { document.getElementById('rejectModal').style.display = 'none'; }
+</script>
+{% endblock %}

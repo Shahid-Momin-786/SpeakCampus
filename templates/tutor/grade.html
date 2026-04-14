@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Grade Submission{% endblock %}
+{% block page_title %}Grade Submission{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Grade Submission</h1>
+    <p>{{ submission.student.get_full_name }} — {{ submission.contest.title }}</p>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Submission Content -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Submission: {{ submission.title }}</div>
+        </div>
+        <div class="card-body">
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Submitted {{ submission.submitted_at|date:"M d, Y H:i" }}</div>
+            <div
+                style="background:rgba(255,255,255,0.03);border:1px solid var(--border-color);border-radius:10px;padding:16px;font-size:14px;line-height:1.7;max-height:320px;overflow-y:auto">
+                {{ submission.content }}</div>
+            {% if submission.audio_file %}
+            <div style="margin-top:16px"><label class="form-label">Audio Submission</label><br><audio controls
+                    style="width:100%;margin-top:8px">
+                    <source src="{{ submission.audio_file.url }}">
+                </audio></div>
+            {% endif %}
+            {% if submission.video_file %}
+            <div style="margin-top:16px"><label class="form-label">Video Submission</label><br><video controls
+                    style="width:100%;border-radius:8px;margin-top:8px">
+                    <source src="{{ submission.video_file.url }}">
+                </video></div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Scoring Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-star-fill me-2" style="color:var(--warning)"></i>Score this
+                Submission</div>
+        </div>
+        <div class="card-body">
+            <div
+                style="background:rgba(108,99,255,0.08);border-radius:10px;padding:14px;margin-bottom:20px;font-size:13px;color:var(--text-muted)">
+                Each criterion is scored out of <strong style="color:var(--primary)">25 points</strong>. Total = 100
+                points.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">🗣 Clarity of Speech (0–25)</label>
+                    {{ form.clarity }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">📝 Content Quality (0–25)</label>
+                    {{ form.content_quality }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">💪 Confidence (0–25)</label>
+                    {{ form.confidence }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">⚡ Audience Engagement (0–25)</label>
+                    {{ form.engagement }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">📋 Feedback to Student</label>
+                    {{ form.feedback }}
+                </div>
+                <div style="display:flex;gap:10px">
+                    <button type="submit" class="btn-sc btn-primary-sc"><i class="bi bi-star-fill"></i> Submit
+                        Grade</button>
+                    <a href="{% url 'tutor:contest_submissions' submission.contest.pk %}"
+                        class="btn-sc btn-outline-sc">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

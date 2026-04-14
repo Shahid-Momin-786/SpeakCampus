@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ contest.title }}{% endblock %}
+{% block page_title %}Contest Details{% endblock %}
+
+{% block content %}
+<div class="page-header"
+    style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div>
+        <div
+            style="font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">
+            {{ contest.get_category_display }}</div>
+        <h1>{{ contest.title }}</h1>
+        <p>By {{ contest.created_by.get_full_name }}{% if contest.college %} &nbsp;·&nbsp; {{ contest.college.name }}{% endif %} &nbsp;·&nbsp; Due {{ contest.deadline|date:"F d, Y" }}</p>
+    </div>
+    {% if not already_submitted and contest.status == 'open' %}
+    <a href="{% url 'student:submit_entry' contest.pk %}" class="btn-sc btn-primary-sc"><i class="bi bi-send-fill"></i>
+        Submit Entry</a>
+    {% elif already_submitted %}
+    <a href="{% url 'student:leaderboard' contest.pk %}" class="btn-sc btn-outline-sc"><i
+            class="bi bi-bar-chart-fill"></i> View Leaderboard</a>
+    {% endif %}
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+    <div>
+        <div class="card" style="margin-bottom:20px">
+            <div class="card-header">
+                <div class="card-title">About this Contest</div>
+            </div>
+            <div class="card-body">
+                <p style="font-size:14px;line-height:1.8;color:rgba(255,255,255,0.85)">{{ contest.description }}</p>
+            </div>
+        </div>
+        {% if contest.rules %}
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-list-check me-2"></i>Rules & Guidelines</div>
+            </div>
+            <div class="card-body">
+                <p style="font-size:14px;line-height:1.8;color:rgba(255,255,255,0.85)">{{ contest.rules|linebreaksbr }}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div>
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:14px">
+                    <div>
+                        <div
+                            style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700">
+                            Status</div><span class="badge badge-{{ contest.status }}" style="margin-top:4px">{{ contest.get_status_display }}</span>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700">
+                            Deadline</div>
+                        <div style="font-size:14px;margin-top:4px;font-weight:600">{{ contest.deadline|date:"M d, Y H:i" }}</div>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700">
+                            Entries</div>
+                        <div style="font-size:14px;margin-top:4px">{{ submissions_count }} / {{ contest.max_participants }}</div>
+                    </div>
+                    {% if contest.prize_description %}<div>
+                        <div
+                            style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700">
+                            Prize</div>
+                        <div style="font-size:14px;margin-top:4px;color:var(--warning)">{{ contest.prize_description }}
+                        </div>
+                    </div>{% endif %}
+                    <div>
+                        <div
+                            style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700">
+                            Created By</div>
+                        <div style="font-size:14px;margin-top:4px">{{ contest.created_by.get_full_name }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if already_submitted %}
+        <div
+            style="background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:12px;padding:16px;text-align:center">
+            <i class="bi bi-check-circle-fill" style="color:var(--success);font-size:24px"></i>
+            <div style="font-size:14px;font-weight:600;color:var(--success);margin-top:8px">You've submitted!</div>
+            <a href="{% url 'student:leaderboard' contest.pk %}" class="btn-sc btn-outline-sc btn-sm-sc"
+                style="margin-top:12px">See Leaderboard</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit to {{ contest.title }}{% endblock %}
+{% block page_title %}Submit to Contest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Submit Your Entry</h1>
+    <p>{{ contest.title }} &nbsp;·&nbsp; <span class="badge badge-{{ contest.get_category_display|lower }}">{{ contest.get_category_display }}</span> &nbsp; Due {{ contest.deadline|date:"M d, Y" }}</p>
+</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="bi bi-send-fill me-2" style="color:var(--primary)"></i>Your Submission
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Submission Title *</label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Speech / Presentation Content *</label>
+                    {{ form.content }}
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:6px"><i class="bi bi-info-circle"></i>
+                        Write your full speech or presentation text here.</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <label class="form-label">🎤 Audio Recording (Optional)</label>
+                        {{ form.audio_file }}
+                        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Accepted: MP3, WAV, M4A</div>
+                    </div>
+                    <div>
+                        <label class="form-label">🎬 Video Recording (Optional)</label>
+                        {{ form.video_file }}
+                        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Accepted: MP4, MOV, AVI</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:20px">
+                    <button type="submit" class="btn-sc btn-primary-sc"><i class="bi bi-send-fill"></i> Submit
+                        Entry</button>
+                    <a href="{% url 'student:contest_list' %}" class="btn-sc btn-outline-sc">Back to Contests</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Contest Info</div>
+            </div>
+            <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                    <div>
+                        <div
+                            style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)">
+                            Contest</div>
+                        <div style="font-size:14px;font-weight:600;margin-top:4px">{{ contest.title }}</div>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)">
+                            Category</div>
+                        <div style="font-size:14px;color:var(--accent);margin-top:4px">{{ contest.get_category_display }}</div>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)">
+                            Deadline</div>
+                        <div style="font-size:14px;font-weight:600;margin-top:4px;color:var(--warning)">{{ contest.deadline|date:"M d, Y H:i" }}</div>
+                    </div>
+                    {% if contest.prize_description %}<div>
+                        <div
+                            style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)">
+                            Prize</div>
+                        <div style="font-size:14px;color:var(--warning);margin-top:4px">{{ contest.prize_description }}
+                        </div>
+                    </div>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div
+            style="background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.25);border-radius:12px;padding:16px;margin-top:16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px"><i
+                    class="bi bi-lightbulb-fill me-1"></i> Tips</div>
+            <ul style="font-size:12px;color:var(--text-muted);padding-left:16px;line-height:1.8">
+                <li>Be clear and concise in your speech</li>
+                <li>Structure: Intro, Body, Conclusion</li>
+                <li>Add audio/video for a higher score</li>
+                <li>Proofread before submitting</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

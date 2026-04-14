@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Contest{% endblock %}
+{% block page_title %}{% if edit %}Edit Contest{% else %}Create Contest{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if edit %}Edit "{{ contest.title }}"{% else %}Create a New Contest{% endif %}</h1>
+    <p>Fill in the details below to {% if edit %}update your{% else %}launch a new speaking{% endif %} contest.</p>
+</div>
+<div class="card" style="max-width:750px">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if is_request %}
+            <div class="mb-3">
+                <label class="form-label">Select College (Assign Contest To) *</label>
+                {{ form.college }}
+            </div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label">Contest Title *</label>
+                {{ form.title }}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                <div>
+                    <label class="form-label">Category *</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="form-label">{% if is_request %}Proposed Deadline{% else %}Deadline{% endif %} *</label>
+                    {% if is_request %}{{ form.proposed_deadline }}{% else %}{{ form.deadline }}{% endif %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Description *</label>
+                {{ form.description }}
+            </div>
+            {% if not is_request %}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                <div>
+                    <label class="form-label">Max Participants</label>
+                    {{ form.max_participants }}
+                </div>
+                <div>
+                    <label class="form-label">Prize / Recognition</label>
+                    {{ form.prize_description }}
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Rules & Guidelines</label>
+                {{ form.rules }}
+            </div>
+            {% endif %}
+            <div style="display:flex;gap:12px">
+                <button type="submit" class="btn-sc btn-primary-sc">
+                    <i class="bi bi-{% if edit %}pencil{% else %}plus-circle{% endif %}-fill"></i>
+                    {% if edit %}Update Contest{% else %}Create Contest{% endif %}
+                </button>
+                <a href="{% url 'tutor:my_contests' %}" class="btn-sc btn-outline-sc">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

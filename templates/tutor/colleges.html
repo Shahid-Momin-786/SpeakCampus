@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Colleges & Approvals{% endblock %}
+{% block page_title %}Colleges & Approvals{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Partner Colleges</h1>
+    <p>Apply to colleges to conduct contests for their students.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-building me-2" style="color:var(--primary)"></i>Available Colleges</div>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if colleges %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>College Name</th>
+                    <th>Code</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for college in colleges %}
+                <tr>
+                    <td style="font-weight:600;font-size:14px">{{ college.name }}</td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ college.code }}</td>
+                    <td>
+                        {% if college.request_status == 'pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif college.request_status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif college.request_status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Not Applied</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if college.request_status == 'not_applied' %}
+                            <a href="{% url 'tutor:apply_to_college' college.id %}" class="btn-sc btn-primary-sc btn-sm-sc" style="display:inline-block; text-align:center;">
+                                <i class="bi bi-send-fill"></i> Apply
+                            </a>
+                        {% elif college.request_status == 'approved' %}
+                            <a href="{% url 'tutor:create_contest' %}" class="btn-sc btn-outline-sc btn-sm-sc">Create Contest</a>
+                        {% else %}
+                            <button class="btn-sc btn-outline-sc btn-sm-sc" disabled>Apply</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🏫</div>
+            <div class="empty-state-title">No colleges available</div>
+            <div class="empty-state-desc">There are currently no colleges registered on the platform.</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

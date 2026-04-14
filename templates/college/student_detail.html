@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Detail — {{ student.get_full_name }}{% endblock %}
+{% block page_title %}Student Detail{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+        <h1>{{ student.get_full_name|default:student.username }}</h1>
+        <p style="color:var(--text-muted)">{{ student.email }} &bull; Joined {{ student.date_joined|date:"M d, Y" }}</p>
+    </div>
+    <a href="{% url 'college:all_students' %}" class="btn-sc btn-outline-sc">← Back to Students</a>
+</div>
+
+<!-- Summary Cards -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
+    <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:28px;font-weight:700;color:var(--primary)">{{ total_score }}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Total Score</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:28px;font-weight:700;color:var(--primary)">{{ avg_score }}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Average Score</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:28px;font-weight:700;color:var(--primary)">{{ graded_count }}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Graded Submissions</div>
+    </div>
+</div>
+
+<!-- Submissions Table -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Submission History</div>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if submissions %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>Contest</th>
+                    <th>Category</th>
+                    <th>Score</th>
+                    <th>Feedback</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td style="font-weight:600;font-size:13px">{{ sub.contest.title }}</td>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ sub.contest.get_category_display }}</td>
+                    <td>
+                        {% if sub.is_graded %}
+                        <span style="font-weight:700;color:var(--primary);font-size:15px">{{ sub.score }}<span
+                                style="font-size:11px;color:var(--text-muted)">/100</span></span>
+                        {% else %}
+                        <span style="color:var(--text-muted);font-size:13px">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted);max-width:200px">
+                        {{ sub.feedback|truncatechars:80|default:"No feedback yet" }}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ sub.submitted_at|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="badge {% if sub.is_graded %}badge-approved{% else %}badge-pending{% endif %}">
+                            {% if sub.is_graded %}Graded{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <div class="empty-state-title">No submissions yet</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

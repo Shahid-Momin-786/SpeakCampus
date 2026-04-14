@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Submissions - {{ contest.title }}{% endblock %}
+{% block page_title %}Contest Submissions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ contest.title }}</h1>
+    <p>{{ submissions|length }} submission(s) received</p>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:0">
+        {% if submissions %}
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Title</th>
+                    <th>Submitted</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td style="font-size:13px;color:var(--text-muted)">{{ forloop.counter }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <div class="avatar-sm" style="font-size:11px">{{ sub.student.first_name|first }}{{ sub.student.last_name|first }}</div>
+                            <div style="font-size:13px;font-weight:600">{{ sub.student.get_full_name }}</div>
+                        </div>
+                    </td>
+                    <td style="font-size:13px">{{ sub.title }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if sub.is_graded %}
+                        <div style="font-size:15px;font-weight:700;color:var(--primary)">{{ sub.score }}/100</div>
+                        <div class="progress-bar-custom" style="width:80px">
+                            <div class="progress-fill" style="width:{{ sub.score }}%"></div>
+                        </div>
+                        {% else %}<span style="font-size:12px;color:var(--text-muted)">Not graded</span>{% endif %}
+                    </td>
+                    <td>{% if sub.is_graded %}<span class="badge badge-approved">Graded</span>{% else %}<span class="badge badge-pending">Pending</span>{% endif %}</td>
+                    <td><a href="{% url 'tutor:grade_submission' sub.pk %}" class="btn-sc btn-primary-sc btn-sm-sc"><i class="bi bi-star-fill"></i> {% if sub.is_graded %}Re-grade{% else %}Grade{% endif %}</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <div class="empty-state-title">No submissions yet</div>
+            <div class="empty-state-desc">Students haven't submitted to this contest yet.</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

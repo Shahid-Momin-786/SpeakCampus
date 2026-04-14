@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📢 Announcements</h1>
+    <p>Post announcements to the SpeakCampus community. All students can view them.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start">
+    <!-- Post Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Post New Announcement</div>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div style="margin-bottom:16px">
+                    <label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}{% for e in field.errors %}
+                    <div style="color:#e74c3c;font-size:12px;margin-top:4px">⚠ {{ e }}</div>
+                    {% endfor %}{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn-sc btn-primary-sc" style="width:100%;justify-content:center">
+                    📢 Post Announcement
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Announcements -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Your Announcements</div>
+            </div>
+            <div class="card-body" style="padding:0">
+                {% if announcements %}
+                {% for ann in announcements %}
+                <div style="padding:16px 20px;border-bottom:1px solid var(--border-color)">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                        <div style="font-weight:600;font-size:14px">{{ ann.title }}</div>
+                        <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;margin-left:12px">
+                            {{ ann.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                    <div style="color:var(--text-muted);font-size:13px;margin-top:6px;line-height:1.5">
+                        {{ ann.body }}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📢</div>
+                    <div class="empty-state-title">No announcements posted yet</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}My Contests{% endblock %}
+{% block page_title %}My Contests{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+        <h1>My Contests</h1>
+        <p>{{ contests|length }} contest(s) created by you.</p>
+    </div>
+    <a href="{% url 'tutor:create_contest' %}" class="btn-sc btn-primary-sc"><i class="bi bi-plus-circle-fill"></i> New
+        Contest</a>
+</div>
+{% if contest_requests %}
+<h3 style="margin-top: 24px; margin-bottom: 16px;">Pending & Rejected Requests</h3>
+<div class="contest-grid" style="margin-bottom: 32px;">
+    {% for req in contest_requests %}
+    <div class="card" style="transition:var(--transition); opacity: 0.8;">
+        <div class="contest-card-header">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <div class="contest-category">{{ req.get_category_display }}</div>
+                <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+            </div>
+            <div class="contest-title">{{ req.title }} {% if req.college %}<small style="font-size: 14px; font-weight: normal; color: var(--text-muted);">| {{ req.college.name }}</small>{% endif %}</div>
+        </div>
+        <div class="contest-card-body">
+            <p class="contest-desc">{{ req.description|truncatechars:90 }}</p>
+            <div class="contest-meta">
+                <div class="contest-meta-item"><i class="bi bi-clock"></i> {{ req.proposed_deadline|date:"M d, Y" }}</div>
+            </div>
+            {% if req.status == 'rejected' and req.rejection_reason %}
+            <div style="font-size:12px;color:var(--danger);margin-top:8px;">Reason: {{ req.rejection_reason }}</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h3 style="margin-bottom: 16px;">Active Contests</h3>
+{% if contests %}
+<div class="contest-grid">
+    {% for c in contests %}
+    <div class="card" style="transition:var(--transition)">
+        <div class="contest-card-header">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <div class="contest-category">{{ c.get_category_display }}</div>
+                <span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span>
+            </div>
+            <div class="contest-title">{{ c.title }} {% if c.college %}<small style="font-size: 14px; font-weight: normal; color: var(--text-muted);">| {{ c.college.name }}</small>{% endif %}</div>
+        </div>
+        <div class="contest-card-body">
+            <p class="contest-desc">{{ c.description|truncatechars:90 }}</p>
+            <div class="contest-meta">
+                <div class="contest-meta-item"><i class="bi bi-clock"></i> {{ c.deadline|date:"M d, Y" }}</div>
+                <div class="contest-meta-item"><i class="bi bi-send"></i> {{ c.submission_count }} entries</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+                <a href="{% url 'tutor:contest_submissions' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc"><i
+                        class="bi bi-eye"></i> Submissions</a>
+                <a href="{% url 'tutor:edit_contest' c.pk %}" class="btn-sc btn-outline-sc btn-sm-sc"><i
+                        class="bi bi-pencil"></i> Edit</a>
+                <form method="post" action="{% url 'tutor:toggle_status' c.pk %}" style="display:inline">
+                    {% csrf_token %}
+                    <button
+                        class="btn-sc btn-sm-sc {% if c.status == 'open' %}btn-danger-sc{% else %}btn-success-sc{% endif %}"
+                        type="submit">
+                        {% if c.status == 'open' %}<i class="bi bi-lock"></i> Close{% else %}<i
+                            class="bi bi-unlock"></i> Open{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+{% if not contest_requests %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state">
+            <div class="empty-state-icon">🏆</div>
+            <div class="empty-state-title">No contests yet</div>
+            <div class="empty-state-desc">Create your first speaking contest to get started.</div><a
+                href="{% url 'tutor:create_contest' %}" class="btn-sc btn-primary-sc"><i class="bi bi-plus"></i> Create
+                Contest</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="empty-state" style="margin-top: 32px;">
+    <div class="empty-state-desc">No active contests yet. Check back when your requests are approved!</div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
