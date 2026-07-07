@@ -2,6 +2,8 @@
 
 > A role-based web platform for managing college speech and oratory contests — connecting College Admins, Tutors, and Students in one unified portal.
 
+### 🚀 **Live Demo:** [https://speakcampus.onrender.com/](https://speakcampus.onrender.com/)
+
 ---
 
 ## 📋 Table of Contents
