@@ -73,10 +73,7 @@ def register_college(request):
     form = CollegeAdminRegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         user = form.save()
-        college = College.objects.create(
-            name=form.cleaned_data['institution_name'],
-            address=form.cleaned_data.get('college_address', ''),
-        )
+        college = form.save_college()
         CollegeProfile.objects.create(user=user, college=college,
                                       institution_name=form.cleaned_data['institution_name'])
         login(request, user)

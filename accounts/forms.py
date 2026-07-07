@@ -131,7 +131,23 @@ class CollegeAdminRegisterForm(UserCreationForm):
     )
     college_address = forms.CharField(
         required=False,
-        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Address (optional)'})
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Street Address (optional)'})
+    )
+    city = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'City'})
+    )
+    state = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'State / Province'})
+    )
+    contact_number = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+91 98765 43210'})
+    )
+    website = forms.URLField(
+        required=False,
+        widget=forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.yourcollege.edu (optional)'})
     )
 
     class Meta:
@@ -151,6 +167,17 @@ class CollegeAdminRegisterForm(UserCreationForm):
         if commit:
             user.save()
         return user
+
+    def save_college(self):
+        """Creates and returns the College object from cleaned form data."""
+        return College.objects.create(
+            name=self.cleaned_data['institution_name'],
+            address=self.cleaned_data.get('college_address', ''),
+            city=self.cleaned_data.get('city', ''),
+            state=self.cleaned_data.get('state', ''),
+            contact_number=self.cleaned_data.get('contact_number', ''),
+            website=self.cleaned_data.get('website', ''),
+        )
 
 
 class ProfileUpdateForm(forms.ModelForm):

@@ -16,6 +16,12 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ('Role & Profile', {'fields': ('role', 'phone', 'bio', 'profile_picture')}),
     )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Role & Profile', {'fields': ('role', 'email', 'first_name', 'last_name')}),
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('username', 'password1', 'password2'),
+        }),
+        ('Role & Profile', {
+            'fields': ('role', 'email', 'first_name', 'last_name'),
+        }),
     )

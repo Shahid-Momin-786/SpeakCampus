@@ -41,8 +41,7 @@
             <div class="mb-3">
                 <label class="form-label"><i class="bi bi-person me-1"></i>Username</label>
                 {{ form.username }}
-                {% if form.username.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{
-                    form.username.errors.as_text }}</div>{% endif %}
+                {% if form.username.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.username.errors.as_text }}</div>{% endif %}
             </div>
             <div class="mb-3">
                 <label class="form-label"><i class="bi bi-envelope me-1"></i>Email</label>
@@ -52,21 +51,18 @@
             <div class="mb-3">
                 <label class="form-label"><i class="bi bi-building me-1"></i>Select Your College</label>
                 {{ form.college }}
-                {% if form.college.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{
-                    form.college.errors.as_text }}</div>{% endif %}
+                {% if form.college.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.college.errors.as_text }}</div>{% endif %}
             </div>
 
             <div class="mb-3">
                 <label class="form-label"><i class="bi bi-lock me-1"></i>Password</label>
                 {{ form.password1 }}
-                {% if form.password1.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{
-                    form.password1.errors.as_text }}</div>{% endif %}
+                {% if form.password1.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.password1.errors.as_text }}</div>{% endif %}
             </div>
             <div class="mb-4">
                 <label class="form-label"><i class="bi bi-shield-check me-1"></i>Confirm Password</label>
                 {{ form.password2 }}
-                {% if form.password2.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{
-                    form.password2.errors.as_text }}</div>{% endif %}
+                {% if form.password2.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.password2.errors.as_text }}</div>{% endif %}
             </div>
             <button type="submit" class="btn-sc btn-primary-sc w-100" style="justify-content:center;padding:13px">
                 <i class="bi bi-person-plus-fill"></i> Create Student Account
